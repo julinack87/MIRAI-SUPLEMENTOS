@@ -1,45 +1,32 @@
 export interface Product {
   id: string;
   name: string;
-  cost: number;
-  price: number;
-}
-
-export interface SaleResult {
-  nome_do_produto: string;
-  valor_da_venda: number;
-  lucro_real: number;
-  dizimo: number;
-}
-
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  results?: SaleResult[];
+  brand: string;
+  costPrice: number;
+  salePrice: number;
+  stock: number;
 }
 
 export interface OrderItem {
   productId: string;
+  name: string;
   quantity: number;
-  isGift: boolean;
-  priceApplied: number;
-  costApplied: number;
+  price: number; // Sale price at the time of purchase
+  cost: number;  // Cost price at the time of purchase
 }
 
-export interface ClientOrder {
+export interface Order {
   id: string;
   date: string;
   items: OrderItem[];
-  totalValue: number;
-  amountPaid: number;
-  profit: number;
-  tithe: number;
+  totalValue: number; // Total selling price (R$ total paid by client/supplier)
+  totalCost: number;  // Total cost price (R$ total expense)
+  amountPaid: number; // For clients, partial payments. Debt is totalValue - amountPaid
 }
 
 export interface Client {
   id: string;
   name: string;
-  phone?: string;
-  orders: ClientOrder[];
+  phone: string;
+  orders: Order[];
 }

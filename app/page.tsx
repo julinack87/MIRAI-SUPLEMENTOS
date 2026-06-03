@@ -4,41 +4,53 @@ import { useState, useEffect } from 'react';
 import { ProductDatabase } from '@/components/ProductDatabase';
 import { SupplierOrder } from '@/components/SupplierOrder';
 import { ClientsManager } from '@/components/ClientsManager';
-import { Database, ShoppingCart, Users } from 'lucide-react';
+import { Database, ShoppingCart, Users, Terminal } from 'lucide-react';
 import { Product, Client } from '@/lib/types';
 import { Logo } from '@/components/Logo';
 
 const defaultProducts: Product[] = [
-  { id: '1', name: 'Ac hialuronico 200mg + L carnosina 500 mg + Msm 400 mg 60 cp - ROSTO', cost: 51.48, price: 120.00 },
-  { id: '2', name: 'B1 250 mg + B2 250mg + B3 250 mg + B5 250mg + B6 250 mg + B7 5mg - 120 cap - TESTE', cost: 59.88, price: 110.00 },
-  { id: '3', name: 'B7 5 mg + B6 250 mg + B 3 250 mg - 120 cp (COMPLEXO B)', cost: 33.48, price: 85.00 },
-  { id: '4', name: 'Betaina 300 mg + Pepsina 40 mg 120 cp - ENZIMAS GÁSTRICAS', cost: 35.88, price: 150.00 },
-  { id: '5', name: 'Biotina 5 mg 120 cp', cost: 28.68, price: 75.00 },
-  { id: '6', name: 'Blend Lactobacilus + Glucoman 500 mg 30 Cp', cost: 47.88, price: 100.00 },
-  { id: '7', name: 'Clorela 500 mg 60 cp', cost: 34.68, price: 75.00 },
-  { id: '8', name: 'Estradiol transdermico bioidentico - frasco dose controlada - 0,5 mg - 60 doses', cost: 117.60, price: 220.00 },
-  { id: '9', name: 'Ferro Bisciglinato 30 mg + Vitamina C 300 mg 30 Cp', cost: 17.88, price: 50.00 },
-  { id: '10', name: 'Lactase 10.000 FCC 120 cp - TESTE', cost: 12.00, price: 120.00 },
-  { id: '11', name: 'Lactase 10.000 FCC 30 cp', cost: 22.20, price: 60.00 },
-  { id: '12', name: 'lugol 5% 100ml', cost: 49.08, price: 100.00 },
-  { id: '13', name: 'Magnesio Dimalato 600mg 60 cp', cost: 25.08, price: 50.00 },
-  { id: '14', name: 'Progesterona micronizada bioidêntica - 100mg - 60 cap', cost: 114.36, price: 220.00 },
-  { id: '15', name: 'Protease 40 mg + Lipase 40 mg + Amilase 40 mg 120 cp Gastrorresistentes ( ENZIMAS PLUS) TESTE', cost: 57.48, price: 288.00 },
-  { id: '16', name: 'Protease 80mg + Lipase 80 mg + Amilase 80 mg 120 cp Gastrorresistentes ( ENZIMAS PLUS)', cost: 71.88, price: 215.00 },
-  { id: '17', name: 'Protease 80mg + Lipase 80 mg + Amilase 80 mg 240 cp Gastrorresistentes - ENZIMAS PLUS FAMILY', cost: 104.28, price: 360.00 },
-  { id: '18', name: 'Q 10 100mg + Vit B6 50 mg + Picolinato 400 mcg + Mg Quelado 80 mg + 5 htp 50 mg 60 cp (GLICO CONTROL)', cost: 47.88, price: 120.00 },
-  { id: '19', name: 'Resveratrol 25mg 120 cp', cost: 41.88, price: 108.00 },
-  { id: '20', name: 'Silimarina 200 mg + rhodiola 100 mg 60 cápsulas (DR FÍGADO)', cost: 29.88, price: 100.00 },
-  { id: '21', name: 'Spirulina 500 mg 60 cp', cost: 34.68, price: 75.00 },
-  { id: '22', name: 'Vit B12 1000 mcg Sublingual 60 cp', cost: 41.88, price: 115.00 },
-  { id: '23', name: 'Vit D 10.000UI + Vit K2 200 Mcg + Mg Dimalato 400 mg + Q10 100 mg 120 cp (+ IMUNE FAMILY)', cost: 59.88, price: 200.00 },
-  { id: '24', name: 'Vit D 10.000UI + Vit K2 200 Mcg + Mg Dimalato 400 mg + Q10 100 mg 60 cp (+ IMUNE)', cost: 35.88, price: 150.00 },
-  { id: '25', name: 'Vitamina D 10.000UI + Vitamina K2 200 Mcg 60 Cp', cost: 28.74, price: 80.00 },
-  { id: '26', name: 'Zinco Quelado 10 mg + Vit C 300 mg 30 cp', cost: 17.88, price: 50.00 },
-  { id: '27', name: 'betaina 300mg + pepsina 40mg 240 caps NOVO', cost: 110.00, price: 360.00 },
-  { id: '28', name: 'zinco quelado 15mg + seleniometionina 100mcg + vit c lipossomal 500mg 60 caps NOVO', cost: 32.90, price: 120.00 },
-  { id: '29', name: 'silimarina 200mg 120 caps NOVO', cost: 80.00, price: 195.00 },
-  { id: '30', name: 'Boswellia serrata 150 mg + 5g piperina + 200mg cúrcuma 120 cap (INFLAMENOS)', cost: 79.00, price: 170.00 },
+  { id: '1', name: 'Creatina Monohidratada 300g', brand: 'Growth', costPrice: 45.00, salePrice: 85.00, stock: 12 },
+  { id: '2', name: 'Whey Protein Concentrado 900g', brand: 'Max Titanium', costPrice: 75.00, salePrice: 140.00, stock: 8 },
+  { id: '3', name: 'Pré-Treino Pro-Horus 150g', brand: 'Max Titanium', costPrice: 38.00, salePrice: 75.00, stock: 15 },
+  { id: '4', name: 'BCAA 120 Cápsulas Ultra', brand: 'Probiótica', costPrice: 22.00, salePrice: 49.00, stock: 6 },
+  { id: '5', name: 'Glutamina L-Pure 300g', brand: 'Growth', costPrice: 32.00, salePrice: 65.00, stock: 10 }
+];
+
+const defaultClients: Client[] = [
+  { 
+    id: 'c1', 
+    name: 'Carlos Oliveira', 
+    phone: '(11) 97777-6666', 
+    orders: [
+      {
+        id: 'o-init-1',
+        date: new Date(Date.now() - 4 * 1000 * 60 * 60 * 24).toISOString(),
+        items: [
+          { productId: '1', name: 'Creatina Monohidratada 300g', quantity: 1, price: 85.00, cost: 45.00 }
+        ],
+        totalValue: 85.00,
+        totalCost: 45.00,
+        amountPaid: 85.00
+      }
+    ]
+  },
+  {
+    id: 'c2',
+    name: 'Ana Júlia Ramos',
+    phone: '(11) 98888-5555',
+    orders: [
+      {
+        id: 'o-init-2',
+        date: new Date(Date.now() - 2 * 1000 * 60 * 60 * 24).toISOString(),
+        items: [
+          { productId: '2', name: 'Whey Protein Concentrado 900g', quantity: 1, price: 140.00, cost: 75.00 }
+        ],
+        totalValue: 140.00,
+        totalCost: 75.00,
+        amountPaid: 100.00
+      }
+    ]
+  }
 ];
 
 export default function Home() {
@@ -46,154 +58,154 @@ export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [supplierOrderItems, setSupplierOrderItems] = useState<Record<string, number>>({});
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [loading, setLoading] = useState(true);
 
+  // Load data from localStorage upon mounting
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('studio_integrado_products_v2');
-      if (saved) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setProducts(JSON.parse(saved));
+      const savedProducts = localStorage.getItem('studio_integrado_products_v2');
+      if (savedProducts) {
+        setProducts(JSON.parse(savedProducts));
       } else {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setProducts(defaultProducts);
+        localStorage.setItem('studio_integrado_products_v2', JSON.stringify(defaultProducts));
       }
-    } catch (e) {
-      console.error('Failed to load products from storage:', e);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setProducts(defaultProducts);
-    }
-    
-    try {
+
       const savedClients = localStorage.getItem('mirai_clients_v1');
       if (savedClients) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setClients(JSON.parse(savedClients));
+      } else {
+        setClients(defaultClients);
+        localStorage.setItem('mirai_clients_v1', JSON.stringify(defaultClients));
       }
-    } catch(e) {
-       console.error('Failed to load clients:', e);
-    }
 
-    try {
       const savedSupplierOrder = localStorage.getItem('mirai_supplier_order_v1');
       if (savedSupplierOrder) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSupplierOrderItems(JSON.parse(savedSupplierOrder));
       }
-    } catch(e) {
-       console.error('Failed to load supplier order:', e);
+    } catch (e) {
+      console.error('Falha ao restaurar dados do localStorage:', e);
+    } finally {
+      setLoading(false);
     }
-
-    setIsLoaded(true);
   }, []);
 
+  // Save supplier order cart changes to localStorage dynamically
   useEffect(() => {
-    if (isLoaded) {
-      try {
-        localStorage.setItem('studio_integrado_products_v2', JSON.stringify(products));
-        localStorage.setItem('mirai_clients_v1', JSON.stringify(clients));
-        localStorage.setItem('mirai_supplier_order_v1', JSON.stringify(supplierOrderItems));
-      } catch (e) {
-        console.error('Failed to save to storage:', e);
-      }
+    if (!loading) {
+      localStorage.setItem('mirai_supplier_order_v1', JSON.stringify(supplierOrderItems));
     }
-  }, [products, clients, supplierOrderItems, isLoaded]);
+  }, [supplierOrderItems, loading]);
 
-  if (!isLoaded) return (
-    <div className="flex h-screen items-center justify-center bg-[#f5f5f5]">
-      <div className="text-gray-400 font-bold animate-pulse">Carregando...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="h-8 w-8 border-4 border-red-650 border-t-transparent rounded-full animate-spin"></div>
+          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2">Carregando dados...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f5f5f5] flex-col md:flex-row">
-      {/* Desktop Sidebar (hidden on mobile) */}
-      <aside className="hidden md:flex w-64 bg-white border-r border-gray-200 flex-col z-10">
-        <div className="p-6 border-b border-gray-200 flex flex-col items-center">
+    <div id="app-root-container" className="h-screen flex flex-col md:flex-row overflow-hidden font-sans antialiased text-gray-900 bg-[#f5f5f5]">
+      {/* Sidebar Navigation Panel */}
+      <aside className="w-full md:w-64 bg-white border-r border-gray-100 flex flex-col shrink-0 z-10 shadow-xs">
+        {/* Brand Header */}
+        <div className="p-5 border-b border-gray-100 flex items-center justify-between">
           <Logo />
-          <p className="text-[10px] text-gray-400 mt-4 font-bold uppercase tracking-widest text-center w-full border-t border-gray-100 pt-3">Assistente de Vendas</p>
         </div>
+
+        {/* Navigation Actions */}
         <nav className="flex-1 p-4 space-y-2">
           <button
             onClick={() => setActiveTab('database')}
+            id="tab-btn-database"
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
               activeTab === 'database' 
-                ? 'bg-red-600 text-white shadow-md font-bold' 
+                ? 'bg-red-650 text-white shadow-md font-bold' 
                 : 'text-gray-500 hover:bg-red-50 hover:text-red-700 font-medium'
             }`}
           >
             <Database size={20} />
-            <span className="text-sm">Base de Dados</span>
+            <span className="text-sm">Planilha de Estoque</span>
           </button>
+
           <button
             onClick={() => setActiveTab('orders')}
+            id="tab-btn-orders"
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
               activeTab === 'orders' 
-                ? 'bg-red-600 text-white shadow-md font-bold' 
+                ? 'bg-red-650 text-white shadow-md font-bold' 
                 : 'text-gray-500 hover:bg-red-50 hover:text-red-700 font-medium'
             }`}
           >
             <ShoppingCart size={20} />
-            <span className="text-sm">Pedir ao Fornecedor</span>
+            <span className="text-sm">Pedido de Reposição</span>
           </button>
+
           <button
             onClick={() => setActiveTab('clients')}
+            id="tab-btn-clients"
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
               activeTab === 'clients' 
-                ? 'bg-red-600 text-white shadow-md font-bold' 
+                ? 'bg-red-650 text-white shadow-md font-bold' 
                 : 'text-gray-500 hover:bg-red-50 hover:text-red-700 font-medium'
             }`}
           >
             <Users size={20} />
-            <span className="text-sm">Clientes</span>
+            <span className="text-sm">Controle de Clientes</span>
           </button>
         </nav>
-      </aside>
 
-      {/* Mobile Top Header */}
-      <header className="md:hidden bg-white border-b border-gray-200 p-2.5 px-4 flex justify-between items-center z-10 shadow-sm sticky top-0">
-        <div className="flex items-center gap-3">
-          <Logo size="small" />
-          <div className="border-l border-gray-100 pl-3">
-            <p className="text-[8px] text-gray-400 font-black tracking-widest uppercase mb-0">Ativo</p>
-            <p className="text-[11px] text-black font-black uppercase tracking-tight">
-              {activeTab === 'database' && 'Planilha'}
+        {/* Footer status bar */}
+        <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex items-center gap-3">
+          <div className="bg-emerald-50 text-emerald-600 p-2 rounded-lg">
+            <Terminal size={14} />
+          </div>
+          <div className="border-l border-gray-200 pl-3">
+            <p className="text-[8px] text-gray-400 font-bold uppercase tracking-wider">Módulo Ativo</p>
+            <p className="text-[11px] text-gray-800 font-black uppercase tracking-tight">
+              {activeTab === 'database' && 'Estoque / Preços'}
               {activeTab === 'orders' && 'Fazer Pedido'}
-              {activeTab === 'clients' && 'Clientes'}
+              {activeTab === 'clients' && 'CRM e Clientes'}
             </p>
           </div>
         </div>
-      </header>
+      </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden pb-[72px] md:pb-0 bg-[#f5f5f5] z-0">
+      <main className="flex-1 flex flex-col overflow-hidden pb-[72px] md:pb-0 bg-[#fbfbfb] z-0">
         {activeTab === 'database' && <ProductDatabase products={products} setProducts={setProducts} />}
         {activeTab === 'orders' && <SupplierOrder products={products} orderItems={supplierOrderItems} setOrderItems={setSupplierOrderItems} />}
         {activeTab === 'clients' && <ClientsManager products={products} clients={clients} setClients={setClients} supplierOrderItems={supplierOrderItems} setSupplierOrderItems={setSupplierOrderItems} />}
       </main>
 
       {/* Mobile Bottom Navigation (hidden on desktop) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around px-2 py-2 z-20 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-150 flex justify-around px-2 py-2 z-20 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
         <button 
           onClick={() => setActiveTab('database')} 
           className={`flex flex-col items-center gap-1 p-2 rounded-lg w-full transition-colors ${activeTab === 'database' ? 'text-red-600' : 'text-gray-400'}`}
         >
-          <Database size={22} className={activeTab === 'database' ? 'fill-red-600 stroke-white' : ''} />
-          <span className="text-[10px] font-bold uppercase tracking-wide">Planilha</span>
+          <Database size={20} className={activeTab === 'database' ? 'stroke-red-600' : ''} />
+          <span className="text-[9px] font-bold uppercase tracking-wider">Estoque</span>
         </button>
+
         <button 
           onClick={() => setActiveTab('orders')} 
           className={`flex flex-col items-center gap-1 p-2 rounded-lg w-full transition-colors ${activeTab === 'orders' ? 'text-red-600' : 'text-gray-400'}`}
         >
-          <ShoppingCart size={22} className={activeTab === 'orders' ? 'fill-red-600 stroke-white' : ''} />
-          <span className="text-[10px] font-bold uppercase tracking-wide">Pedidos</span>
+          <ShoppingCart size={20} className={activeTab === 'orders' ? 'stroke-red-600' : ''} />
+          <span className="text-[9px] font-bold uppercase tracking-wider">Fazer Pedido</span>
         </button>
+
         <button 
           onClick={() => setActiveTab('clients')} 
           className={`flex flex-col items-center gap-1 p-2 rounded-lg w-full transition-colors ${activeTab === 'clients' ? 'text-red-600' : 'text-gray-400'}`}
         >
-          <Users size={22} className={activeTab === 'clients' ? 'fill-red-600 stroke-white' : ''} />
-          <span className="text-[10px] font-bold uppercase tracking-wide">Clientes</span>
+          <Users size={20} className={activeTab === 'clients' ? 'stroke-red-600' : ''} />
+          <span className="text-[9px] font-bold uppercase tracking-wider">Clientes</span>
         </button>
       </nav>
     </div>
