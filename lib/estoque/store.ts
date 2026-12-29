@@ -1,16 +1,23 @@
 // Persistência do Controle de Estoque Mirai.
 //
-// Produção (Vercel): Postgres via DATABASE_URL (Neon / Vercel Postgres),
+// Produção (Vercel), caminho principal: Vercel Blob privado, quando
+// BLOB_READ_WRITE_TOKEN está presente. O estado inteiro fica num blob
+// JSON privado de nome estável (estoque/estado.json), sobrescrito a
+// cada gravação. As leituras usam useCache: false para sempre pegar a
+// última versão gravada, sem esperar o cache do CDN propagar.
+//
+// Alternativa: Postgres via DATABASE_URL (Neon / Vercel Postgres),
 // usando @neondatabase/serverless. O estado inteiro fica numa linha só
 // (tabela estoque_estado, coluna JSONB) — simples, e a tabela é criada
 // automaticamente na primeira leitura/escrita.
 //
-// Desenvolvimento local sem DATABASE_URL: arquivo JSON fora do git
+// Desenvolvimento local sem nenhuma das duas: arquivo JSON fora do git
 // (.estoque-dev.json na raiz, ou ESTOQUE_DEV_FILE). Na Vercel sem
-// DATABASE_URL o controle se recusa a rodar, para nunca expor nem
-// perder dados num sistema de arquivos efêmero.
+// persistência configurada o controle se recusa a rodar, para nunca
+// expor nem perder dados num sistema de arquivos efêmero.
 
 import { neon } from "@neondatabase/serverless";
+import { get, put } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 import { estadoVazio, type EstadoBruto } from "./core";
@@ -34,6 +41,36 @@ function normalizarEstado(bruto: unknown): EstadoBruto {
         : 0,
     proximosIds: { ...vazio.proximosIds, ...(parcial.proximosIds ?? {}) },
   };
+}
+
+const BLOB_ESTADO = "estoque/estado.json";
+
+async function lerDoBlob(token: string): Promise<EstadoBruto> {
+  const resultado = await get(BLOB_ESTADO, {
+    access: "private",
+    token,
+    // Sem cache do CDN: a leitura precisa refletir a última gravação
+    // (ex.: logo depois de importar o seed ou registrar uma venda).
+    useCache: false,
+  });
+  if (!resultado || resultado.statusCode !== 200 || !resultado.stream) {
+    return estadoVazio();
+  }
+  const texto = await new Response(resultado.stream).text();
+  if (!texto.trim()) return estadoVazio();
+  return normalizarEstado(JSON.parse(texto));
+}
+
+async function gravarNoBlob(token: string, estado: EstadoBruto): Promise<void> {
+  await put(BLOB_ESTADO, JSON.stringify(estado), {
+    access: "private",
+    token,
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    // Mínimo permitido pelo Blob; as leituras ignoram o cache mesmo assim.
+    cacheControlMaxAge: 60,
+  });
 }
 
 async function lerDoPostgres(databaseUrl: string): Promise<EstadoBruto> {
@@ -89,27 +126,30 @@ async function gravarNoArquivo(estado: EstadoBruto): Promise<void> {
 }
 
 export function bancoConfigurado(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.DATABASE_URL);
 }
 
+const ERRO_SEM_PERSISTENCIA =
+  "Persistência não configurada na Vercel (defina BLOB_READ_WRITE_TOKEN ou DATABASE_URL): o controle de estoque não roda sem onde guardar os dados.";
+
 export async function lerEstado(): Promise<EstadoBruto> {
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+  if (blobToken) return lerDoBlob(blobToken);
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl) return lerDoPostgres(databaseUrl);
   if (process.env.VERCEL) {
-    throw new Error(
-      "DATABASE_URL não configurada na Vercel: o controle de estoque não roda sem banco de dados.",
-    );
+    throw new Error(ERRO_SEM_PERSISTENCIA);
   }
   return lerDoArquivo();
 }
 
 export async function gravarEstado(estado: EstadoBruto): Promise<void> {
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+  if (blobToken) return gravarNoBlob(blobToken, estado);
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl) return gravarNoPostgres(databaseUrl, estado);
   if (process.env.VERCEL) {
-    throw new Error(
-      "DATABASE_URL não configurada na Vercel: o controle de estoque não roda sem banco de dados.",
-    );
+    throw new Error(ERRO_SEM_PERSISTENCIA);
   }
   return gravarNoArquivo(estado);
 }

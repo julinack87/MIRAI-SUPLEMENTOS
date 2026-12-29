@@ -9,3 +9,5 @@ coverage/
 # Controle de Estoque Mirai: dados reais e estado local nunca vão para o git
 .estoque-dev.json
 .estoque-seed.json
+
+.estoque-secrets.json

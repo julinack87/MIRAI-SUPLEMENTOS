@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { criarCookieSessao, loginConfigurado, senhaCorreta } from "@/lib/estoque/auth";
+import { criarCookieSessao, loginSenhaConfigurado, senhaCorreta } from "@/lib/estoque/auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const destino = new URL("/estoque", request.url);
   const login = new URL("/estoque/login", request.url);
 
-  if (!loginConfigurado()) {
+  if (!loginSenhaConfigurado()) {
     login.searchParams.set("erro", "nao-configurado");
     return NextResponse.redirect(login, 303);
   }
