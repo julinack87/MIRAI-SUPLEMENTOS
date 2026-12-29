@@ -14,6 +14,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata = {
   title: 'Mirai Suplementos - Painel de Gestão',
   description: 'Gestor integrado de planilha, estoque e ordens de venda da Mirai Suplementos.',
+  appleWebApp: {
+    capable: true,
+    title: 'Mirai Estoque',
+    statusBarStyle: 'default',
+  },
 };
 
 export default function RootLayout({
