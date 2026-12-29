@@ -11,7 +11,7 @@ export function iconeMirai(size: 512 | 180) {
   return new Response(Buffer.from(base64, 'base64'), {
     headers: {
       'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=86400, immutable',
+      'Cache-Control': 'public, max-age=3600',
     },
   });
 }

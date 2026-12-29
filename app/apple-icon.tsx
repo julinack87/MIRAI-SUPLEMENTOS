@@ -6,3 +6,5 @@ export const contentType = 'image/png';
 export default function AppleIcon() {
   return iconeMirai(180);
 }
+
+// Logo oficial Mirai (vinho com pássaro), versão 2.
