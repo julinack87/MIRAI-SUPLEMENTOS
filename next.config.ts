@@ -11,8 +11,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'export',
-  distDir: 'dist',
+  // Sem "output: export": a área /estoque usa rotas de API, login por
+  // cookie e banco de dados no servidor (Vercel). A página inicial
+  // continua a mesma.
+  // distDir padrão (.next) para o deploy na Vercel reconhecer o build.
   transpilePackages: ['motion'],
   webpack: (config, { dev }) => {
     if (dev) {
