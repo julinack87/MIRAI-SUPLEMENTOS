@@ -31,15 +31,15 @@ export default async function LoginEstoquePage({
     <main className="flex min-h-dvh w-full items-center justify-center bg-white px-5 py-10">
       <style>{`
         @keyframes mirai-logo-entra {
-          from { opacity: 0; transform: scale(0.92) translateY(10px); }
+          from { opacity: 0; transform: scale(0.78) translateY(26px); }
           to { opacity: 1; transform: scale(1) translateY(0); }
         }
         @keyframes mirai-cartao-entra {
-          from { opacity: 0; transform: translateY(18px); }
+          from { opacity: 0; transform: translateY(34px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .mirai-logo-entra { animation: mirai-logo-entra 0.7s ease-out both; }
-        .mirai-cartao-entra { animation: mirai-cartao-entra 0.7s ease-out 0.15s both; }
+        .mirai-logo-entra { animation: mirai-logo-entra 1.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .mirai-cartao-entra { animation: mirai-cartao-entra 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
         @media (prefers-reduced-motion: reduce) {
           .mirai-logo-entra, .mirai-cartao-entra { animation: none; }
         }
